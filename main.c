@@ -52,12 +52,24 @@ void set_view(void){
 	glMatrixMode(GL_MODELVIEW);
 }
 
+//Bitmapping function from slides
+void drawString(GLuint x, GLuint y, void *font, const char* string){
+	const char *c;
+	glRasterPos2i(x, y);
+	for(c=string; *c!= '\0'; c++){
+		glutBitmapCharacter(font, *c);
+	}
+}
+
 //Modified from Dr. Pounds menuexample.c
 void display(void){
 
+	//3d scene
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	
 	//replaced with our custom view setter
 	set_view();
+
 	glLoadIdentity();
 	gluLookAt(6.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
 
@@ -67,6 +79,38 @@ void display(void){
 	if(DRAWWIREHOUSE) draw_wire_house();
 	//Filled house
 	if(DRAWFILLHOUSE) draw_fill_house();
+
+	//2d scene and saving our 3d scene
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, window_w, 0, window_h);
+
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	//Variables for bitmapping
+	const char *viewName;
+	switch (view_mode){
+		case VIEW_PERSPECTIVE:
+			viewName = "Perspective";
+			break;
+		case VIEW_ORTHOGRAPHIC:
+			viewName = "Orthographic";
+			break;
+		//case VIEW_CUSTOM: 
+		//	viewName = "Custom"
+		//	break
+	}
+	glColor3f(1.0f, 1.0f, 1.0f);
+	drawString(window_w - 150, window_h - 30, GLUT_BITMAP_TIMES_ROMAN_24, viewName);
+
+	//Restoring 3d scene
+	glPopMatrix();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
 
 	glFlush();
 	glutSwapBuffers();
@@ -128,6 +172,8 @@ void doNothing(int msg){
 
 //Modified from Dr. Pounds menuexample.c
 void reshape(int w, int h){
+	window_w =w;
+	window_h= h;
 	glViewport(0, 0, (GLsizei)w, (GLsizei) h);
 	glutPostRedisplay();
 }
