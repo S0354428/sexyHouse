@@ -10,7 +10,8 @@
 
 
 static int DRAWAXIS = 0;
-static int DRAWHOUSE = 0;
+static int DRAWWIREHOUSE = 0;
+static int DRAWFILLHOUSE = 0; 
 
 void init(void){
 	glClearColor(0.0, 0.0, 0.0, 0.0);
@@ -32,14 +33,54 @@ void display(void){
 	gluLookAt(6.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
 
 	//Draw the coordinate axis
-	drawAxes(5);
+	if(DRAWAXIS) drawAxes(5);
 	//Wire house
-	//draw_wire_house();
+	if(DRAWWIREHOUSE) draw_wire_house();
 	//Filled house
-	draw_fill_house();
+	if(DRAWFILLHOUSE) draw_fill_house();
 
 	glFlush();
 	glutSwapBuffers();
+}
+
+//Adopted Menu thinking from Dr. Pounds menuexample.c
+void onAxis(int msg){
+	switch(msg){
+		case 1: 
+			DRAWAXIS = 1;
+			break;
+		case 2: 
+			DRAWAXIS = 0;
+			break;
+	}
+	glutPostRedisplay();
+}
+
+void onWire(int msg){
+	switch(msg){
+		case 1: 
+			DRAWWIREHOUSE = 1;
+			break;
+		case 2: 
+			DRAWWIREHOUSE = 0;
+			break;
+	}
+	glutPostRedisplay();
+}
+
+void onFill(int msg){
+	switch(msg){
+		case 1: 
+			DRAWFILLHOUSE = 1;
+			break;
+		case 2: 
+			DRAWFILLHOUSE = 0;
+			break;
+	}
+	glutPostRedisplay();
+}
+
+void doNothing(int msg){
 }
 
 //Modified from Dr. Pounds menuexample.c
@@ -53,6 +94,9 @@ void reshape(int w, int h){
 
 int main(int argc, char** argv){
 
+	//Menu items are of type integer
+	int menu, axis, wire, fill;
+
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
 	glutInitWindowSize(500,500);
@@ -61,6 +105,30 @@ int main(int argc, char** argv){
 	init();
 	glutDisplayFunc(display);
 	glutReshapeFunc(reshape);
+
+	//Modified from Dr. Pounds menuexample.c
+    	// Let's add a menu item //
+    	axis = glutCreateMenu(onAxis);
+    	glutAddMenuEntry("On", 1);
+    	glutAddMenuEntry("Off", 2);
+
+    	// Let's add another menu item
+    	wire = glutCreateMenu(onWire);
+    	glutAddMenuEntry("On", 1);
+    	glutAddMenuEntry("Off", 2);
+
+	//Let's add another menu item
+	fill = glutCreateMenu(onFill);
+	glutAddMenuEntry("On", 1);
+	glutAddMenuEntry("Off", 2);
+ 
+    	// And now create the menu 
+    	menu = glutCreateMenu(doNothing);
+    	glutAddSubMenu("Axes", axis);
+    	glutAddSubMenu("Wire House", wire);
+	glutAddSubMenu("Filled House",fill);
+
+    	glutAttachMenu(GLUT_MIDDLE_BUTTON);
 
 	glutMainLoop();
 	return 0;
