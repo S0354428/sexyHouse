@@ -6,6 +6,7 @@
 
 //Header Files
 #include "axis.h"
+#include "drawhouse.h"
 
 
 static int DRAWAXIS = 0;
@@ -14,6 +15,7 @@ static int DRAWHOUSE = 0;
 void init(void){
 	glClearColor(0.0, 0.0, 0.0, 0.0);
 	glShadeModel(GL_FLAT);
+	glEnable(GL_DEPTH_TEST);
 }
 
 //Modified from Dr. Pounds menuexample.c
@@ -23,7 +25,7 @@ void display(void){
 	float *M;
 	int i, j;
 
-	glClear(GL_COLOR_BUFFER_BIT);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glColor3f(1.0, 1.0, 1.0);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
@@ -31,6 +33,10 @@ void display(void){
 
 	//Draw the coordinate axis
 	drawAxes(5);
+	//Wire house
+	//draw_wire_house();
+	//Filled house
+	draw_fill_house();
 
 	glFlush();
 	glutSwapBuffers();
@@ -48,7 +54,7 @@ void reshape(int w, int h){
 int main(int argc, char** argv){
 
 	glutInit(&argc, argv);
-	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
 	glutInitWindowSize(500,500);
 	glutInitWindowPosition(100,100);
 	glutCreateWindow(argv[0]);
