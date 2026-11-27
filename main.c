@@ -8,10 +8,26 @@
 #include "axis.h"
 #include "drawhouse.h"
 
-
+//House drawing 
 static int DRAWAXIS = 0;
 static int DRAWWIREHOUSE = 0;
 static int DRAWFILLHOUSE = 0; 
+
+//View states 
+typedef enum{
+	
+	VIEW_PERSPECTIVE,
+	VIEW_ORTHOGRAPHIC,
+	VIEW_CUSTOM,
+
+} ViewMode;
+
+static ViewMode view_mode = VIEW_PERSPECTIVE;
+
+//windowspecs
+static int window_w = 500;
+static int window_h = 500;
+
 
 void init(void){
 	glClearColor(0.0, 0.0, 0.0, 0.0);
@@ -19,16 +35,29 @@ void init(void){
 	glEnable(GL_DEPTH_TEST);
 }
 
+//View state helper func
+void set_view(void){
+
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+
+	if(view_mode == VIEW_PERSPECTIVE)
+		//Some default values
+		gluPerspective(45.0, 1.0, 1.5, 20.0);
+	else if(view_mode == VIEW_ORTHOGRAPHIC)
+		glOrtho(-3.5, 3.5, -3.5, 3.5, 0.1, 100.0);
+	else
+		gluPerspective(45.0, 1.0, 1.5, 20.0);
+
+	glMatrixMode(GL_MODELVIEW);
+}
+
 //Modified from Dr. Pounds menuexample.c
 void display(void){
-	const int DIMENSION;
-
-	float *M;
-	int i, j;
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glColor3f(1.0, 1.0, 1.0);
-	glMatrixMode(GL_MODELVIEW);
+	//replaced with our custom view setter
+	set_view();
 	glLoadIdentity();
 	gluLookAt(6.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
 
@@ -80,26 +109,37 @@ void onFill(int msg){
 	glutPostRedisplay();
 }
 
+void onView(int msg){
+
+	switch(msg){
+	//Perspective
+	case 1: 
+		view_mode = VIEW_PERSPECTIVE;
+		break;
+	case 2:
+		view_mode = VIEW_ORTHOGRAPHIC;
+		break;
+	}
+	glutPostRedisplay();
+}
+
 void doNothing(int msg){
 }
 
 //Modified from Dr. Pounds menuexample.c
 void reshape(int w, int h){
 	glViewport(0, 0, (GLsizei)w, (GLsizei) h);
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	glFrustum(-1.0, 1.0, -1.0, 1.0, 1.5, 20.0);
-	glMatrixMode(GL_MODELVIEW);
+	glutPostRedisplay();
 }
 
 int main(int argc, char** argv){
 
 	//Menu items are of type integer
-	int menu, axis, wire, fill;
+	int menu, axis, wire, fill, view;
 
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
-	glutInitWindowSize(500,500);
+	glutInitWindowSize(window_w,window_h);
 	glutInitWindowPosition(100,100);
 	glutCreateWindow(argv[0]);
 	init();
@@ -121,12 +161,18 @@ int main(int argc, char** argv){
 	fill = glutCreateMenu(onFill);
 	glutAddMenuEntry("On", 1);
 	glutAddMenuEntry("Off", 2);
+
+	//Let's add another menu item
+	view = glutCreateMenu(onView);
+	glutAddMenuEntry("Perspective View", 1);
+	glutAddMenuEntry("Orthographic View", 2);
  
     	// And now create the menu 
     	menu = glutCreateMenu(doNothing);
     	glutAddSubMenu("Axes", axis);
     	glutAddSubMenu("Wire House", wire);
 	glutAddSubMenu("Filled House",fill);
+	glutAddSubMenu("View Type", view);
 
     	glutAttachMenu(GLUT_MIDDLE_BUTTON);
 
