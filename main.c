@@ -12,6 +12,7 @@
 static int DRAWAXIS = 0;
 static int DRAWWIREHOUSE = 0;
 static int DRAWFILLHOUSE = 0; 
+static int DRAWSIGN = 0;
 
 //View states 
 typedef enum{
@@ -74,11 +75,13 @@ void display(void){
 	gluLookAt(6.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
 
 	//Draw the coordinate axis
-	if(DRAWAXIS) drawAxes(5);
+	if(DRAWAXIS)drawAxes(5);
 	//Wire house
-	if(DRAWWIREHOUSE) draw_wire_house();
+	if(DRAWWIREHOUSE)draw_wire_house();
 	//Filled house
 	if(DRAWFILLHOUSE) draw_fill_house();
+	//Draw Sign on roof
+	if(DRAWSIGN) draw_sign();
 
 	//2d scene and saving our 3d scene
 	glMatrixMode(GL_PROJECTION);
@@ -167,6 +170,22 @@ void onView(int msg){
 	glutPostRedisplay();
 }
 
+void onSign(int msg){
+
+	//sign enabling
+	switch(msg){
+		case 1: 
+			DRAWSIGN = 1;
+			break;
+		case 2: 
+			DRAWSIGN = 0;
+			break;
+	}
+	glutPostRedisplay();
+
+
+}
+
 void doNothing(int msg){
 }
 
@@ -181,7 +200,7 @@ void reshape(int w, int h){
 int main(int argc, char** argv){
 
 	//Menu items are of type integer
-	int menu, axis, wire, fill, view;
+	int menu, axis, wire, fill, view, sign;
 
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
@@ -193,6 +212,11 @@ int main(int argc, char** argv){
 	glutReshapeFunc(reshape);
 
 	//Modified from Dr. Pounds menuexample.c
+	//Let's add a menu item
+	sign = glutCreateMenu(onSign);
+	glutAddMenuEntry("On", 1);
+	glutAddMenuEntry("Off", 2);
+
     	// Let's add a menu item //
     	axis = glutCreateMenu(onAxis);
     	glutAddMenuEntry("On", 1);
@@ -219,6 +243,7 @@ int main(int argc, char** argv){
     	glutAddSubMenu("Wire House", wire);
 	glutAddSubMenu("Filled House",fill);
 	glutAddSubMenu("View Type", view);
+	glutAddSubMenu("Display Sign", sign);
 
     	glutAttachMenu(GLUT_MIDDLE_BUTTON);
 

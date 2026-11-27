@@ -20,4 +20,7 @@ typedef struct colortype{
 void draw_wire_house(void);
 void draw_fill_house(void);
 
+//Drawing sign func
+void draw_sign(void);
+
 #endif

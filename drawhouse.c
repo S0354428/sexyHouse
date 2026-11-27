@@ -1,5 +1,6 @@
 //Implemenation of our house
 #include <GL/gl.h>
+#include <GL/glut.h> // For stroke fonts
 
 #include "drawhouse.h"
 
@@ -103,4 +104,35 @@ void draw_fill_house(void){
 		glEnd();
 	}
 
+}
+
+void draw_sign(void){
+
+	//Using Dr. Pounds character string traversing method
+	const char *msg = "Hello World!";
+
+	//Use a stroke font to carry 3d geometry information
+	glPushMatrix();
+
+	//Move it to our desired coordinates (wow how much easier than writing our own translation func)
+	glTranslatef(0.0f, 1.0f, 2.7f);
+
+	//Tilt it backwards using rotate
+	glRotatef(-30.0f, 1.0f, 0.0f, 0.0f);
+
+	//Rotate our font upright
+	glRotatef(180.0f, 0.0f, 0.0f, 1.0f);
+
+	//Move font center a bit
+	glTranslatef(-1.4f, -0.1f, 0.0f);
+
+	//Scale our font
+	glScalef(0.0030f, 0.0030f, 0.0030f);
+
+	//Draw out or message
+	glColor3f(1.0f, 1.0f, 0.0f);
+	for(const char *c = msg; *c != '\0'; c++){
+		glutStrokeCharacter(GLUT_STROKE_ROMAN, *c);
+	}
+	glPopMatrix();
 }
