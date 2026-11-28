@@ -22,6 +22,7 @@ static float zoom = 1.0f;
 static float custom_x = 10.0f;
 static float custom_y = 10.0f;
 static float custom_z = 10.0f;
+static float custom_fov = 45.0f;
 
 //View states 
 typedef enum{
@@ -228,11 +229,12 @@ void set_view(void){
 
 	if(view_mode == VIEW_PERSPECTIVE){
 		//Some default values
-		gluPerspective(45.0, 1.0, 1.5, 20.0);
+		gluPerspective(45.0, 1.0, 1.5, 100.0);
 	}else if(view_mode == VIEW_ORTHOGRAPHIC){
 		glOrtho(-3.5, 3.5, -3.5, 3.5, 0.1, 100.0);
+	//Custom fov here
 	}else if(view_mode == VIEW_CUSTOM){
-		gluPerspective(custom_fov, 1.0, 1.5, 20.0);
+		gluPerspective(custom_fov, 1.0, 1.5, 100.0);
 	}
 
 	glMatrixMode(GL_MODELVIEW);
@@ -257,7 +259,12 @@ void display(void){
 	set_view();
 
 	glLoadIdentity();
-	gluLookAt(10.0 * zoom, 10.0 * zoom, 10.0 * zoom, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+	if(view_mode == VIEW_CUSTOM){
+
+		gluLookAt(custom_x * zoom, custom_y * zoom, custom_z * zoom, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+	}else{ 
+		gluLookAt(10.0 * zoom, 10.0 * zoom, 10.0 * zoom, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+	}
 	//Draw axis out of rotation
 	if(DRAWAXIS)drawAxes(5);
 
@@ -297,8 +304,8 @@ void display(void){
 		case VIEW_ORTHOGRAPHIC:
 			viewName = "Orthographic";
 			break;
-		//case VIEW_CUSTOM: 
-			viewName = "Custom"
+		case VIEW_CUSTOM: 
+			viewName = "Custom";
 			break;
 	}
 	glColor3f(1.0f, 1.0f, 1.0f);
@@ -361,6 +368,31 @@ void onView(int msg){
 	case 2:
 		view_mode = VIEW_ORTHOGRAPHIC;
 		break;
+	case 3: 
+		view_mode = VIEW_CUSTOM;
+		//Ask for view parameters
+		printf("Enter Custom View\n");
+		//Ask for X
+		printf("Custom_X: ");
+		fflush(stdout);
+		scanf("%f", &custom_x);
+
+		//Ask for Y
+		printf("Custom_Y: ");
+		fflush(stdout);
+		scanf("%f", &custom_y);
+
+		//Ask for Z
+		printf("Custom_Z: ");
+		fflush(stdout);
+		scanf("%f", &custom_z);
+
+		//Ask for FOV
+		printf("Custom_FOV: ");
+		fflush(stdout);
+		scanf("%f", &custom_fov);
+		break;
+	
 	}
 	glutPostRedisplay();
 }
@@ -436,6 +468,7 @@ int main(int argc, char** argv){
 	view = glutCreateMenu(onView);
 	glutAddMenuEntry("Perspective View", 1);
 	glutAddMenuEntry("Orthographic View", 2);
+	glutAddMenuEntry("Custom View", 3);
  
     	// And now create the menu 
     	menu = glutCreateMenu(doNothing);
