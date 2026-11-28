@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <GL/glut.h>
@@ -25,6 +26,29 @@ typedef enum{
 
 static ViewMode view_mode = VIEW_PERSPECTIVE;
 
+//Rotation States
+typedef enum{
+	
+	AXIS_X,
+	AXIS_Y,
+	AXIS_Z
+} RotationAxis;
+
+static RotationAxis x_rotation_axis = AXIS_X;
+static RotationAxis y_rotation_axis = AXIS_Y;
+static RotationAxis z_rotation_axis = AXIS_Z;
+
+//rotation angles
+static float angle_x = 0.0f;
+static float angle_y = 0.0f;
+static float angle_z = 0.0f;
+
+//from proj_2
+static int is_animating = 0;
+static float x_rotation_speed = 0.0f;
+static float y_rotation_speed = 0.0f;
+static float z_rotation_speed = 0.0f;
+
 //windowspecs
 static int window_w = 500;
 static int window_h = 500;
@@ -34,6 +58,109 @@ void init(void){
 	glClearColor(0.0, 0.0, 0.0, 0.0);
 	glShadeModel(GL_FLAT);
 	glEnable(GL_DEPTH_TEST);
+}
+
+//Mouse func
+void mouse(int button, int state, int x, int y){
+
+	if(state != GLUT_DOWN) return;
+
+	//converting coords
+	int glY = window_h -y;
+
+	if(button == GLUT_LEFT_BUTTON ){
+
+		//Some math to draw out the regions of the viewport
+		float w = (float)window_w;
+		float h = (float) window_h;
+		//Mouse click coords
+		float lx = (float) x;
+		float ly = (float) glY;
+
+		//Heights of the diagnols
+		float left_diag_y = (h/w) * lx;
+		float right_diag_y = (h / w) * (w - lx);
+
+		//Changing rotation based off area clicked
+		//Bottom Triangle
+		if(ly < left_diag_y && ly < right_diag_y){
+			z_rotation_axis = AXIS_Z;
+			if(z_rotation_speed < 10.0f)z_rotation_speed += 1.0f;
+		//Left triangle
+		}else if(lx < (w / 2.0f)){
+			y_rotation_axis = AXIS_Y;
+			if(y_rotation_speed < 10.0f)y_rotation_speed += 1.0f;
+		//Right triangle
+		}else {
+			x_rotation_axis = AXIS_X;
+			if(x_rotation_speed < 10.0f)x_rotation_speed += 1.0f;
+		}
+
+		//Start animation
+		is_animating = 1;
+
+	//For the right button click
+	//Assuming it was a typo in the assignment description "Clicking the left mouse button will decrement the rotation angle as in your last program."
+	}else if (button == GLUT_RIGHT_BUTTON){
+		//Coppied from previous, so we can decrement the correct axis
+		//Some math to draw out the regions of the viewport
+		float w = (float)window_w;
+		float h = (float) window_h;
+		//Mouse click coords
+		float lx = (float) x;
+		float ly = (float) glY;
+
+		//Heights of the diagnols
+		float left_diag_y = (h/w) * lx;
+		float right_diag_y = (h / w) * (w - lx);
+
+		//Changing rotation based off area clicked
+		//Bottom Triangle
+		if(ly < left_diag_y && ly < right_diag_y){
+			z_rotation_axis = AXIS_Z;
+			if(z_rotation_speed > 0.0f) z_rotation_speed -= 1.0f;
+		//Left triangle
+		}else if(lx < (w / 2.0f)){
+			y_rotation_axis = AXIS_Y;
+			if(y_rotation_speed > 0.0f) y_rotation_speed -= 1.0f;
+		//Right triangle
+		}else {
+			x_rotation_axis = AXIS_X;
+			if(x_rotation_speed > 0.0f) x_rotation_speed -= 1.0f; 
+		}
+
+		//All axis rotation_speed = 0, stop animation
+		if(x_rotation_speed == 0 && y_rotation_speed ==0 && z_rotation_speed ==0) is_animating = 0;
+
+	}
+
+	glutPostRedisplay();
+}
+
+//Idle func adopted from proj_2
+void idle(void){
+	//glutIdleFunc for animation!
+	if(is_animating){
+
+		//Increment each axis
+		angle_x += x_rotation_speed;
+		angle_y += y_rotation_speed;
+		angle_z += z_rotation_speed;
+
+		//Wrap angles so they dont grow inf
+		if(angle_x >= 360.0f) angle_x -= 360.0f;
+		if(angle_x < 0.0f) angle_x += 360.0f;
+
+		if(angle_y >= 360.0f) angle_y -= 360.0f;
+		if(angle_y < 0.0f) angle_y += 360.0f;
+
+		if(angle_z >= 360.0f) angle_z -= 360.0f;
+		if(angle_z < 0.0f) angle_z += 360.0f;
+
+		glutPostRedisplay();
+
+	}
+	
 }
 
 //View state helper func
@@ -73,15 +200,25 @@ void display(void){
 
 	glLoadIdentity();
 	gluLookAt(6.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
-
-	//Draw the coordinate axis
+	//Draw axis out of rotation
 	if(DRAWAXIS)drawAxes(5);
+
+	//Rotating our house using rotate
+	//Save camera view
+	glPushMatrix();
+	glRotatef(angle_x, 1.0f, 0.0f, 0.0f);
+	glRotatef(angle_y, 0.0f, 1.0f, 0.0f);
+	glRotatef(angle_z, 0.0f, 0.0f, 1.0f);
+
 	//Wire house
 	if(DRAWWIREHOUSE)draw_wire_house();
 	//Filled house
 	if(DRAWFILLHOUSE) draw_fill_house();
 	//Draw Sign on roof
 	if(DRAWSIGN) draw_sign();
+
+	//Restor camera
+	glPopMatrix();
 
 	//2d scene and saving our 3d scene
 	glMatrixMode(GL_PROJECTION);
@@ -210,6 +347,8 @@ int main(int argc, char** argv){
 	init();
 	glutDisplayFunc(display);
 	glutReshapeFunc(reshape);
+	glutMouseFunc(mouse);
+	glutIdleFunc(idle);
 
 	//Modified from Dr. Pounds menuexample.c
 	//Let's add a menu item
