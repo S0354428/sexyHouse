@@ -11,7 +11,7 @@
 
 //House drawing 
 static int DRAWAXIS = 0;
-static int DRAWWIREHOUSE = 0;
+static int DRAWWIREHOUSE = 1;
 static int DRAWFILLHOUSE = 0; 
 static int DRAWSIGN = 0;
 
@@ -346,6 +346,26 @@ void onWire(int msg){
 	glutPostRedisplay();
 }
 
+void onMenu(int msg){
+	switch(msg){
+		case 1:
+			zoom = 1.0f;
+			view_mode = VIEW_PERSPECTIVE;
+			is_animating = 0;
+			angle_x = 0.0f;
+		       	angle_y = 0.0f;
+		       	angle_z = 0.0f;
+			x_rotation_speed = 0.0f;
+			y_rotation_speed = 0.0f;
+			z_rotation_speed = 0.0f;
+			break;
+		case 2:
+			exit(0);
+			break;
+	}
+	glutPostRedisplay();
+}
+
 void onFill(int msg){
 	switch(msg){
 		case 1: 
@@ -471,12 +491,14 @@ int main(int argc, char** argv){
 	glutAddMenuEntry("Custom View", 3);
  
     	// And now create the menu 
-    	menu = glutCreateMenu(doNothing);
+    	menu = glutCreateMenu(onMenu);
     	glutAddSubMenu("Axes", axis);
     	glutAddSubMenu("Wire House", wire);
 	glutAddSubMenu("Filled House",fill);
 	glutAddSubMenu("View Type", view);
 	glutAddSubMenu("Display Sign", sign);
+	glutAddMenuEntry("Reset (R)", 1);
+	glutAddMenuEntry("Exit (q)", 2);
 
     	glutAttachMenu(GLUT_MIDDLE_BUTTON);
 
