@@ -11,7 +11,7 @@
 
 //House drawing 
 static int DRAWAXIS = 0;
-static int DRAWWIREHOUSE = 0;
+static int DRAWWIREHOUSE = 1;
 static int DRAWFILLHOUSE = 0; 
 static int DRAWSIGN = 0;
 
@@ -57,6 +57,10 @@ static int is_animating = 0;
 static float x_rotation_speed = 0.0f;
 static float y_rotation_speed = 0.0f;
 static float z_rotation_speed = 0.0f;
+
+//Extra Credit sign spin vars
+static float sign_spin_angle = 0.0f;
+static float sign_spin_speed = 0.0f;
 
 //windowspecs
 static int window_w = 500;
@@ -169,6 +173,14 @@ void idle(void){
 		glutPostRedisplay();
 
 	}
+
+	//Extracredit sign spin stuff
+	if(sign_spin_speed != 0.0f){
+		sign_spin_angle += sign_spin_speed;
+		if(sign_spin_angle >= 360.0f) sign_spin_angle -=360.0f;
+		if(sign_spin_angle <= 0.0f) sign_spin_angle +=360;
+		glutPostRedisplay();
+	}
 	
 }
 
@@ -204,6 +216,25 @@ void keyboard(unsigned char key, int x, int y){
 			y_rotation_speed = 0.0f;
 			z_rotation_speed = 0.0f;
 			break;
+
+		//Extra Credit Sign work
+		case '+':
+			//Required slow spin
+			sign_spin_speed = 0.05f;
+			break;
+		case '-':
+			//Required slow spin
+			sign_spin_speed = -0.05f;
+			break;
+		case '.':
+			//stop animation
+			sign_spin_speed = 0.0f;
+			break
+		case '=':
+			//Stop the Animation
+			sign_spin_speed = 0.0f;
+			sign_spin_angle= 0.0f;
+			break;
 		case 'q':
 			exit(0);
 			break;
@@ -231,7 +262,7 @@ void set_view(void){
 		//Some default values
 		gluPerspective(45.0, 1.0, 1.5, 100.0);
 	}else if(view_mode == VIEW_ORTHOGRAPHIC){
-		glOrtho(-3.5, 3.5, -3.5, 3.5, 0.1, 100.0);
+		glOrtho(-3.5*zoom, 3.5*zoom, -3.5*zoom, 3.5*zoom, 0.1, 100.0);
 	//Custom fov here
 	}else if(view_mode == VIEW_CUSTOM){
 		gluPerspective(custom_fov, 1.0, 1.5, 100.0);
@@ -275,12 +306,12 @@ void display(void){
 	glRotatef(angle_y, 0.0f, 1.0f, 0.0f);
 	glRotatef(angle_z, 0.0f, 0.0f, 1.0f);
 
-	//Wire house
+	//Wire house displayed by default i think
 	if(DRAWWIREHOUSE)draw_wire_house();
 	//Filled house
 	if(DRAWFILLHOUSE) draw_fill_house();
 	//Draw Sign on roof
-	if(DRAWSIGN) draw_sign();
+	if(DRAWSIGN) draw_sign(sign_spin_angle);
 
 	//Restor camera
 	glPopMatrix();
