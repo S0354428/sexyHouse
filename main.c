@@ -15,6 +15,14 @@ static int DRAWWIREHOUSE = 0;
 static int DRAWFILLHOUSE = 0; 
 static int DRAWSIGN = 0;
 
+//Sexy zoom trick
+static float zoom = 1.0f;
+
+//Custom View parameters
+static float custom_x = 10.0f;
+static float custom_y = 10.0f;
+static float custom_z = 10.0f;
+
 //View states 
 typedef enum{
 	
@@ -163,19 +171,69 @@ void idle(void){
 	
 }
 
+//Keyboard Func adopted from proj_2
+void keyboard(unsigned char key, int x, int y){
+
+	switch(key){
+		//Stop animation
+		case 's':
+			is_animating = 0;
+			x_rotation_speed = 0.0f;
+			y_rotation_speed = 0.0f;
+			z_rotation_speed = 0.0f;
+			break;
+		case 'r':
+			is_animating = 0;
+			angle_x = 0.0f;
+		       	angle_y = 0.0f;
+		       	angle_z = 0.0f;
+			x_rotation_speed = 0.0f;
+			y_rotation_speed = 0.0f;
+			z_rotation_speed = 0.0f;
+			break;
+		//Online research says we need to make a new func for special keys using GLUT_SPECIAL_KEYS, will do that under this
+		case 'R': 
+			zoom = 1.0f;
+			view_mode = VIEW_PERSPECTIVE;
+			is_animating = 0;
+			angle_x = 0.0f;
+		       	angle_y = 0.0f;
+		       	angle_z = 0.0f;
+			x_rotation_speed = 0.0f;
+			y_rotation_speed = 0.0f;
+			z_rotation_speed = 0.0f;
+			break;
+		case 'q':
+			exit(0);
+			break;
+	}
+}
+
+void specialKeys(int key, int x, int y){
+
+	//Quick google led me here
+	if(key == GLUT_KEY_PAGE_UP){
+		if(zoom > 0.3f) zoom-= 0.1f;
+	}else if(key == GLUT_KEY_PAGE_DOWN){
+		if(zoom < 2.5f) zoom += 0.1f;
+	}
+	glutPostRedisplay();
+}
+
 //View state helper func
 void set_view(void){
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 
-	if(view_mode == VIEW_PERSPECTIVE)
+	if(view_mode == VIEW_PERSPECTIVE){
 		//Some default values
 		gluPerspective(45.0, 1.0, 1.5, 20.0);
-	else if(view_mode == VIEW_ORTHOGRAPHIC)
+	}else if(view_mode == VIEW_ORTHOGRAPHIC){
 		glOrtho(-3.5, 3.5, -3.5, 3.5, 0.1, 100.0);
-	else
-		gluPerspective(45.0, 1.0, 1.5, 20.0);
+	}else if(view_mode == VIEW_CUSTOM){
+		gluPerspective(custom_fov, 1.0, 1.5, 20.0);
+	}
 
 	glMatrixMode(GL_MODELVIEW);
 }
@@ -199,7 +257,7 @@ void display(void){
 	set_view();
 
 	glLoadIdentity();
-	gluLookAt(6.0, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
+	gluLookAt(10.0 * zoom, 10.0 * zoom, 10.0 * zoom, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0);
 	//Draw axis out of rotation
 	if(DRAWAXIS)drawAxes(5);
 
@@ -240,8 +298,8 @@ void display(void){
 			viewName = "Orthographic";
 			break;
 		//case VIEW_CUSTOM: 
-		//	viewName = "Custom"
-		//	break
+			viewName = "Custom"
+			break;
 	}
 	glColor3f(1.0f, 1.0f, 1.0f);
 	drawString(window_w - 150, window_h - 30, GLUT_BITMAP_TIMES_ROMAN_24, viewName);
@@ -348,6 +406,9 @@ int main(int argc, char** argv){
 	glutDisplayFunc(display);
 	glutReshapeFunc(reshape);
 	glutMouseFunc(mouse);
+	glutKeyboardFunc(keyboard);
+	//Special keys
+	glutSpecialFunc(specialKeys);
 	glutIdleFunc(idle);
 
 	//Modified from Dr. Pounds menuexample.c
