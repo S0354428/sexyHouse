@@ -124,7 +124,7 @@ void draw_sign(void){
 	glRotatef(180.0f, 0.0f, 0.0f, 1.0f);
 
 	//Move font center a bit
-	glTranslatef(-1.4f, -0.1f, 0.0f);
+	glTranslatef(-1.0f, -0.1f, -0.25f);
 
 	//Scale our font
 	glScalef(0.0030f, 0.0030f, 0.0030f);
