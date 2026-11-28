@@ -229,7 +229,7 @@ void keyboard(unsigned char key, int x, int y){
 		case '.':
 			//stop animation
 			sign_spin_speed = 0.0f;
-			break
+			break;
 		case '=':
 			//Stop the Animation
 			sign_spin_speed = 0.0f;
